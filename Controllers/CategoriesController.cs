@@ -64,11 +64,13 @@ public class CategoriesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var result = await _service.Delete(id);
+        var result = await _service.DeleteAsync(id);
 
         if(result == false)
         {
-            return NotFound();
+            return BadRequest(
+                "Category does not exist or contains products."
+            );
         }
 
         return NoContent();
