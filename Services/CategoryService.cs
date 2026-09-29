@@ -83,10 +83,17 @@ public class CategoryService : ICategoryService
         return true;
     }
 
-    public async Task<bool> Delete(int id)
+    public async Task<bool> DeleteAsync(int id)
     {
         var result = await _repository.GetByIdAsync(id);
         if(result == null)
+        {
+            return false;
+        }
+
+        var hasProducts = await _repository.HasProductsAsync(id);
+
+        if (hasProducts)
         {
             return false;
         }
