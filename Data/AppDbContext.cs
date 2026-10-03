@@ -12,9 +12,11 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories {get; set;}
     public DbSet<Cart> Carts {get; set;}
     public DbSet<CartItem> CartItems {get; set;}
+    public DbSet<User> Users {get; set;}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(18, 2); //(total number of digits, digits after decimal pointy)
+        modelBuilder.Entity<User>().HasOne(c => c.Cart).WithOne(c => c.User).HasForeignKey<Cart>(c => c.UserId); // one user has one cart, and Cart.UserId is the foreign key
     }
 }
