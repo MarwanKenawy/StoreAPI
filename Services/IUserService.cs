@@ -1,0 +1,8 @@
+using StoreAPI.DTOs.Users;
+
+namespace StoreAPI.Services;
+
+public interface IUserService
+{
+    Task<UserDto?> RegisterAsync(RegisterUserDto dto);
+}
