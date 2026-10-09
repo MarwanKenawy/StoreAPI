@@ -110,3 +110,11 @@ D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\tr\Microsoft.CodeAnalysis.Wo
 D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
 D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
 D:\Marwan\Engineering\asp\StoreAPI\obj\Debug\net8.0\StoreAPI.sourcelink.json
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+D:\Marwan\Engineering\asp\StoreAPI\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
