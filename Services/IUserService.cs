@@ -5,4 +5,5 @@ namespace StoreAPI.Services;
 public interface IUserService
 {
     Task<UserDto?> RegisterAsync(RegisterUserDto dto);
+    Task<string?> LoginAsync(LoginUserDto dto);
 }
