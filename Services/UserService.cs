@@ -36,7 +36,8 @@ public class UserService : IUserService
         var user = new User
         {
             Name = dto.Name,
-            Email = dto.Email
+            Email = dto.Email,
+            Cart = new Cart()
         };
 
         user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);

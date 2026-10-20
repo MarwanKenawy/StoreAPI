@@ -1,3 +1,4 @@
+using StoreAPI.DTOs.Carts;
 using StoreAPI.Models;
 using StoreAPI.Repositories;
 
@@ -7,18 +8,51 @@ public class CartService : ICartService
 {
     private readonly ICartRepository _cartRepository;
     private readonly IProductRepository _productRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CartService(ICartRepository cartRepository, IProductRepository productRepository, IUnitOfWork unitOfWork)
+    public CartService(ICartRepository cartRepository, IProductRepository productRepository, IUserRepository userRepository, IUnitOfWork unitOfWork)
     {
         _cartRepository = cartRepository;
         _productRepository = productRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<Cart?> GetCartAsync(int cartId)
     {
         return await _cartRepository.GetCartAsync(cartId);
+    }
+
+    public async Task<CartDto?> GetMyCartAsync(int userId)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if(user == null || user.Cart == null)
+        {
+            return null;
+        }
+
+        var cart = await _cartRepository.GetCartAsync(user.Cart.Id);
+        if(cart == null)
+        {
+            return null;
+        }
+
+        var items = cart.Items.Select(item => new CartItemDto
+        {
+            ProductId = item.ProductId,
+            ProductName = item.Product.Name,
+            UnitPrice = item.Product.Price,
+            Quantity = item.Quantity,
+            SubTotal = item.Product.Price * item.Quantity
+        }).ToList();
+
+        return new CartDto
+        {
+            Id = cart.Id,
+            Items = items,
+            Total = items.Sum(item => item.SubTotal)
+        };
     }
 
     public async Task<bool> AddToCartAsync(int cartId, int productId, int quantity)
