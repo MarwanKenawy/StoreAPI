@@ -26,4 +26,16 @@ public class UsersController : ControllerBase
 
         return Ok(user);
     }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(LoginUserDto dto)
+    {
+        var token = await _userService.LoginAsync(dto);
+
+        if(token == null)
+        {
+            return Unauthorized("Invalid email or password.");
+        }
+        return Ok(new{ token });
+    }
 }
