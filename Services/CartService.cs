@@ -102,6 +102,16 @@ public class CartService : ICartService
         return true;
     }
 
+    public async Task<bool> AddToMyCartAsync(int userId, int productId, int quantity)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if(user == null || user.Cart == null)
+        {
+            return false;
+        }
+        return await AddToCartAsync(user.Cart.Id, productId, quantity);
+    }
+
     public async Task<bool> UpdateQuantityAsync(int cartId, int productId, int quantity)
     {
         if(quantity <= 0)
