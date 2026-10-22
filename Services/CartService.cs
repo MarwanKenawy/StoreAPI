@@ -112,6 +112,17 @@ public class CartService : ICartService
         return await AddToCartAsync(user.Cart.Id, productId, quantity);
     }
 
+    public async Task<bool> UpdateMyCartItemAsync(int userId, int productId, int quantity)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if(user == null || user.Cart == null)
+        {
+            return false;
+        }
+
+        return await UpdateQuantityAsync(user.Cart.Id, productId, quantity);
+    }
+
     public async Task<bool> UpdateQuantityAsync(int cartId, int productId, int quantity)
     {
         if(quantity <= 0)
@@ -154,5 +165,16 @@ public class CartService : ICartService
         await _unitOfWork.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<bool> RemoveMyCartItemAsync(int userId, int productId)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if(user == null || user.Cart == null)
+        {
+            return false;
+        }
+
+        return await RemoveFromCartAsync(user.Cart.Id, productId);
     }
 }

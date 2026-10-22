@@ -56,4 +56,40 @@ public class CartController : ControllerBase
 
         return Ok("Item added to cart successfully.");
     }
+
+    [HttpPut("items/{productId}")]
+    public async Task<IActionResult> UpdateItem(int productId, UpdateCartItemDto dto)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if(!int.TryParse(userIdValue, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updated = await _cartService.UpdateMyCartItemAsync(userId, productId, dto.Quantity);
+        if (!updated)
+        {
+            return BadRequest("Unable to update item. Check product, stock, or cart.");
+        }
+
+        return NoContent();
+    }
+
+    [HttpDelete("items/{productId}")]
+    public async Task<IActionResult> DeleteItem(int productId)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if(!int.TryParse(userIdValue, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var deleted = await _cartService.RemoveMyCartItemAsync(userId, productId);
+        if (!deleted)
+        {
+            return NotFound("Item not found in your cart.");
+        }
+
+        return NoContent();
+    }
 }
