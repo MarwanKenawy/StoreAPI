@@ -18,5 +18,6 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(18, 2); //(total number of digits, digits after decimal pointy)
         modelBuilder.Entity<User>().HasOne(c => c.Cart).WithOne(c => c.User).HasForeignKey<Cart>(c => c.UserId); // one user has one cart, and Cart.UserId is the foreign key
+        modelBuilder.Entity<CartItem>().HasIndex(ci => new {ci.CartId, ci.ProductId}).IsUnique(); //prevent duplicate cart items.
     }
 }
