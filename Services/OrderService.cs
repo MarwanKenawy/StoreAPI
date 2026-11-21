@@ -1,0 +1,138 @@
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Http.HttpResults;
+using StoreAPI.DTOs.Orders;
+using StoreAPI.Models;
+using StoreAPI.Repositories;
+
+namespace StoreAPI.Services;
+
+public class OrderService : IOrderService
+{
+    private readonly IOrderRepository _orderRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly ICartRepository _cartRepository;
+    private readonly IProductRepository _productRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository, ICartRepository cartRepository, IProductRepository productRepository, IUnitOfWork unitOfWork)
+    {
+        _orderRepository = orderRepository;
+        _userRepository = userRepository;
+        _cartRepository = cartRepository;
+        _productRepository = productRepository;
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task<OrderDto?> CheckoutAsync(int userId)
+    {
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
+        var user = await _userRepository.GetByIdAsync(userId);
+
+        if(user == null || user.Cart == null)
+        {
+            return null;
+        }
+
+        var cart = await _cartRepository.GetCartAsync(user.Cart.Id);
+
+        if(cart == null || !cart.Items.Any())
+        {
+            return null;
+        }
+
+        foreach(var item in cart.Items)
+        {
+            if(item.Product == null)
+            {
+                return null;
+            }
+
+            if(item.Quantity <= 0 || item.Quantity > item.Product.Quantity)
+            {
+                return null;
+            }
+        }
+
+        var order = new Order {UserId = userId, CreatedAt = DateTime.UtcNow, Status = "Pending", Items = cart.Items.Select(item  => new OrderItem{ProductId = item.ProductId, ProductName = item.Product.Name, UnitPrice = item.Product.Price, Quantity = item.Quantity}).ToList()};
+
+        order.Total = order.Items.Sum(item => item.UnitPrice * item.Quantity);
+
+        await _orderRepository.AddAsync(order);
+
+        foreach(var item in cart.Items)
+        {
+            item.Product.Quantity -= item.Quantity;
+        }
+
+        foreach(var item in cart.Items.ToList())
+        {
+            _cartRepository.RemoveItem(item);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return new OrderDto
+        {
+            Id = order.Id, 
+            CreatedAt = order.CreatedAt, 
+            Total = order.Total, 
+            Status = order.Status, 
+            Items = order.Items.Select(item => new OrderItemDto
+            {
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                UnitPrice = item.UnitPrice,
+                Quantity = item.Quantity,
+                SubTotal = item.UnitPrice * item.Quantity
+            }).ToList()
+        };
+    }
+
+    public async Task<OrderDto?> GetOrderByIdAsync(int orderId, int userId)
+    {
+        var order = await _orderRepository.GetByIdAsync(orderId, userId);
+
+        if(order == null)
+        {
+            return null;
+        }
+
+        return new OrderDto
+        {
+          Id = order.Id,
+          CreatedAt = order.CreatedAt,
+          Total = order.Total,
+          Status = order.Status,
+          Items = order.Items.Select(item => new OrderItemDto
+          {
+              ProductId = item.ProductId,
+              ProductName = item.ProductName,
+              UnitPrice = item.UnitPrice,
+              Quantity = item.Quantity,
+              SubTotal = item.UnitPrice * item.Quantity
+          }).ToList()  
+        };
+    }
+
+    public async Task<List<OrderDto>> GetUserOrdersAsync(int userId)
+    {
+        var orders = await _orderRepository.GetUserOrdersAsync(userId);
+        return orders.Select(order => new OrderDto
+        {
+            Id = order.Id,
+            CreatedAt = order.CreatedAt,
+            Total = order.Total,
+            Status = order.Status,
+            Items = order.Items.Select(item => new OrderItemDto
+            {
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                UnitPrice = item.UnitPrice,
+                Quantity = item.Quantity,
+                SubTotal = item.UnitPrice * item.Quantity
+            }).ToList()
+        }).ToList();
+    }
+
+}
