@@ -23,70 +23,100 @@ public class OrderService : IOrderService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<OrderDto?> CheckoutAsync(int userId)
+    public async Task<CheckouResult> CheckoutAsync(int userId)
     {
         await using var transaction = await _unitOfWork.BeginTransactionAsync();
         var user = await _userRepository.GetByIdAsync(userId);
 
-        if(user == null || user.Cart == null)
+        try
         {
-            return null;
-        }
 
-        var cart = await _cartRepository.GetCartAsync(user.Cart.Id);
-
-        if(cart == null || !cart.Items.Any())
-        {
-            return null;
-        }
-
-        foreach(var item in cart.Items)
-        {
-            if(item.Product == null)
+            if(user == null || user.Cart == null)
             {
-                return null;
+                return new CheckouResult
+                {
+                    Success = false,
+                    ErrorMessage = "User or cart not found."
+                };
             }
 
-            if(item.Quantity <= 0 || item.Quantity > item.Product.Quantity)
+            var cart = await _cartRepository.GetCartAsync(user.Cart.Id);
+
+            if(cart == null || !cart.Items.Any())
             {
-                return null;
+                return new CheckouResult
+                {
+                    Success = false,
+                    ErrorMessage = "Your cart is empty."
+                };
             }
-        }
 
-        var order = new Order {UserId = userId, CreatedAt = DateTime.UtcNow, Status = "Pending", Items = cart.Items.Select(item  => new OrderItem{ProductId = item.ProductId, ProductName = item.Product.Name, UnitPrice = item.Product.Price, Quantity = item.Quantity}).ToList()};
-
-        order.Total = order.Items.Sum(item => item.UnitPrice * item.Quantity);
-
-        await _orderRepository.AddAsync(order);
-
-        foreach(var item in cart.Items)
-        {
-            item.Product.Quantity -= item.Quantity;
-        }
-
-        foreach(var item in cart.Items.ToList())
-        {
-            _cartRepository.RemoveItem(item);
-        }
-
-        await _unitOfWork.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        return new OrderDto
-        {
-            Id = order.Id, 
-            CreatedAt = order.CreatedAt, 
-            Total = order.Total, 
-            Status = order.Status, 
-            Items = order.Items.Select(item => new OrderItemDto
+            foreach(var item in cart.Items)
             {
-                ProductId = item.ProductId,
-                ProductName = item.ProductName,
-                UnitPrice = item.UnitPrice,
-                Quantity = item.Quantity,
-                SubTotal = item.UnitPrice * item.Quantity
-            }).ToList()
-        };
+                if(item.Product == null)
+                {
+                    return new CheckouResult
+                    {
+                        Success = false,
+                        ErrorMessage = "One or more producs are unavailable."
+                    };
+                }
+
+                if(item.Quantity <= 0 || item.Quantity > item.Product.Quantity)
+                {
+                    return new CheckouResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Insufficient stock for {item.Product.Name}"
+                    };
+                }
+            }
+
+            var order = new Order {UserId = userId, CreatedAt = DateTime.UtcNow, Status = "Pending", Items = cart.Items.Select(item  => new OrderItem{ProductId = item.ProductId, ProductName = item.Product.Name, UnitPrice = item.Product.Price, Quantity = item.Quantity}).ToList()};
+
+            order.Total = order.Items.Sum(item => item.UnitPrice * item.Quantity);
+
+            await _orderRepository.AddAsync(order);
+
+            foreach(var item in cart.Items)
+            {
+                item.Product.Quantity -= item.Quantity;
+            }
+
+            foreach(var item in cart.Items.ToList())
+            {
+                _cartRepository.RemoveItem(item);
+            }
+        
+
+            await _unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return new CheckouResult
+            {
+                Success = true,
+                Order = new OrderDto
+                {
+                    Id = order.Id, 
+                    CreatedAt = order.CreatedAt, 
+                    Total = order.Total, 
+                    Status = order.Status, 
+                    Items = order.Items.Select(item => new OrderItemDto
+                    {
+                        ProductId = item.ProductId,
+                        ProductName = item.ProductName,
+                        UnitPrice = item.UnitPrice,
+                        Quantity = item.Quantity,
+                        SubTotal = item.UnitPrice * item.Quantity
+                    }).ToList()
+                }
+            };
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task<OrderDto?> GetOrderByIdAsync(int orderId, int userId)

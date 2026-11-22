@@ -29,20 +29,20 @@ public class OrderController : ControllerBase
     {
         var userId = GetUserId();
 
-        var order = await _orderService.CheckoutAsync(userId);
+        var result = await _orderService.CheckoutAsync(userId);
 
-        if(order == null)
+        if(!result.Success)
         {
             return BadRequest(new
             {
-                message = "Unable to checkout. Your cart maybe empty or contain unavailable products."
+                message = result.ErrorMessage
             });
         }
 
         return CreatedAtAction(
             nameof(GetOrderById),
-            new { id = order.Id},
-            order
+            new { id = result.Order!.Id},
+            result.Order
         );
     }
 
