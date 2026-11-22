@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using StoreAPI.DTOs.Orders;
 using StoreAPI.Models;
 using StoreAPI.Services;
 
@@ -33,10 +34,18 @@ public class OrderController : ControllerBase
 
         if(!result.Success)
         {
-            return BadRequest(new
+            // return BadRequest(new
+            // {
+            //     message = result.ErrorMessage
+            // });
+            return result.Error switch
             {
-                message = result.ErrorMessage
-            });
+                CheckoutError.UserOrCartNotFound => NotFound(new {message = result.ErrorMessage}),
+                CheckoutError.EmptyCart => BadRequest(new {message = result.ErrorMessage}),
+                CheckoutError.ProductUnavailable => NotFound(new {message = result.ErrorMessage}),
+                CheckoutError.InsufficientStock => Conflict(new {message = result.ErrorMessage}),
+                _ => BadRequest(new {message = result.ErrorMessage})
+            };
         }
 
         return CreatedAtAction(

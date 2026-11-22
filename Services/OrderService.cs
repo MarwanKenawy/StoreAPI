@@ -36,6 +36,7 @@ public class OrderService : IOrderService
                 return new CheckouResult
                 {
                     Success = false,
+                    Error = CheckoutError.UserOrCartNotFound,
                     ErrorMessage = "User or cart not found."
                 };
             }
@@ -47,6 +48,7 @@ public class OrderService : IOrderService
                 return new CheckouResult
                 {
                     Success = false,
+                    Error = CheckoutError.EmptyCart,
                     ErrorMessage = "Your cart is empty."
                 };
             }
@@ -58,6 +60,7 @@ public class OrderService : IOrderService
                     return new CheckouResult
                     {
                         Success = false,
+                        Error = CheckoutError.ProductUnavailable,
                         ErrorMessage = "One or more producs are unavailable."
                     };
                 }
@@ -67,6 +70,7 @@ public class OrderService : IOrderService
                     return new CheckouResult
                     {
                         Success = false,
+                        Error = CheckoutError.InsufficientStock,
                         ErrorMessage = $"Insufficient stock for {item.Product.Name}"
                     };
                 }
@@ -95,6 +99,7 @@ public class OrderService : IOrderService
             return new CheckouResult
             {
                 Success = true,
+                Error = CheckoutError.None,
                 Order = new OrderDto
                 {
                     Id = order.Id, 
