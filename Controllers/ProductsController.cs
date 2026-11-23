@@ -16,10 +16,20 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
-        var products = await _service.GetAllAsync();
-        return Ok(products);
+        if(pageNumber < 1 || pageSize < 1)
+        {
+            return BadRequest("Page number and page size must be greater than zero.");
+        }
+
+        if(pageSize > 100)
+        {
+            return BadRequest("Page size cannot exceed 100.");
+        }
+
+        var result = await _service.GetPagedAsync(pageNumber, pageSize);
+        return Ok(result);
     }
 
     [HttpGet("{id}")]

@@ -19,6 +19,16 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
     }
+
+    public async Task<List<Product>> GetPagedAsync(int pageNumber, int pageSize)
+    {
+        return await _context.Products.Include(p => p.Category).OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+    }
+
+    public async Task<int> GetTotalCountAsync()
+    {
+        return await _context.Products.CountAsync();
+    }
     public async Task AddAsync(Product product)
     {
         await _context.Products.AddAsync(product);
