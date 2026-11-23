@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using StoreAPI.DTOs.Common;
 using StoreAPI.DTOs.Products;
 using StoreAPI.Models;
 using StoreAPI.Repositories;
@@ -28,6 +30,30 @@ public class ProductService : IProductService
             CategoryName = p.Category.Name
         }).ToList();
         return dto;
+    }
+
+    public async Task<PagedResult<ProductDto>> GetPagedAsync(int pageNumber, int pageSize)
+    {
+        var products = await _repository.GetPagedAsync(pageNumber, pageSize);
+        var totalCount = await _repository.GetTotalCountAsync();
+
+        return new PagedResult<ProductDto>
+        {
+            Items = products.Select(p => new ProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Description = p.Description,
+                Price = p.Price,
+                Quantity = p.Quantity,
+                CategoryId = p.CategoryId,
+                CategoryName = p.Category.Name
+            }).ToList(),
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
+        };
     }
     public async Task<ProductDto?> GetByIdAsync(int id)
     {
