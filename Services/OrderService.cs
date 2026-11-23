@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using StoreAPI.DTOs.Orders;
 using StoreAPI.Models;
 using StoreAPI.Repositories;
@@ -115,6 +116,16 @@ public class OrderService : IOrderService
                         SubTotal = item.UnitPrice * item.Quantity
                     }).ToList()
                 }
+            };
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync();
+            return new CheckouResult
+            {
+                Success = false,
+                Error = CheckoutError.ConcurrencyConflict,
+                ErrorMessage = "Stock changed during checkout. Please review your cart and try again."
             };
         }
         catch

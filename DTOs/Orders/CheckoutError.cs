@@ -6,5 +6,6 @@ public enum CheckoutError
     UserOrCartNotFound,
     EmptyCart,
     ProductUnavailable,
-    InsufficientStock
+    InsufficientStock,
+    ConcurrencyConflict
 }

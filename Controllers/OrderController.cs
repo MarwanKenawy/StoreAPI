@@ -44,6 +44,7 @@ public class OrderController : ControllerBase
                 CheckoutError.EmptyCart => BadRequest(new {message = result.ErrorMessage}),
                 CheckoutError.ProductUnavailable => NotFound(new {message = result.ErrorMessage}),
                 CheckoutError.InsufficientStock => Conflict(new {message = result.ErrorMessage}),
+                CheckoutError.ConcurrencyConflict => Conflict(new {message = result.ErrorMessage}),
                 _ => BadRequest(new {message = result.ErrorMessage})
             };
         }
