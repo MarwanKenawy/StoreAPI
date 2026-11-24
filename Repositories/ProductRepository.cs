@@ -20,14 +20,44 @@ public class ProductRepository : IProductRepository
         return await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public async Task<List<Product>> GetPagedAsync(int pageNumber, int pageSize)
+    public async Task<List<Product>> GetPagedAsync(int pageNumber, int pageSize, int? categoryId, decimal? minPrice, decimal? maxPrice)
     {
-        return await _context.Products.Include(p => p.Category).OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        var query = _context.Products.Include(p => p.Category).AsQueryable();
+        if (categoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice.Value);
+        }
+        return await query.OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
     }
 
-    public async Task<int> GetTotalCountAsync()
+    public async Task<int> GetTotalCountAsync(int? categoryId, decimal? minPrice, decimal? maxPrice)
     {
-        return await _context.Products.CountAsync();
+        var query = _context.Products.AsQueryable();
+        if (categoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice);
+        }
+        return await query.CountAsync();
     }
     public async Task AddAsync(Product product)
     {

@@ -32,10 +32,10 @@ public class ProductService : IProductService
         return dto;
     }
 
-    public async Task<PagedResult<ProductDto>> GetPagedAsync(int pageNumber, int pageSize)
+    public async Task<PagedResult<ProductDto>> GetPagedAsync(int pageNumber, int pageSize, int? categoryId, decimal? minPrice, decimal? maxPrice)
     {
-        var products = await _repository.GetPagedAsync(pageNumber, pageSize);
-        var totalCount = await _repository.GetTotalCountAsync();
+        var products = await _repository.GetPagedAsync(pageNumber, pageSize, categoryId, minPrice, maxPrice);
+        var totalCount = await _repository.GetTotalCountAsync(categoryId, minPrice, maxPrice);
 
         return new PagedResult<ProductDto>
         {
