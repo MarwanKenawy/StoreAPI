@@ -16,7 +16,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] int? categoryId = null, [FromQuery] decimal? minPrice = null, [FromQuery] decimal? maxPrice = null)
+    public async Task<IActionResult> GetAll([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] int? categoryId = null, [FromQuery] decimal? minPrice = null, [FromQuery] decimal? maxPrice = null, [FromQuery] string? search = null,  [FromQuery] string? sortBy = null, [FromQuery] string? sortOrder = null)
     {
         if(pageNumber < 1 || pageSize < 1)
         {
@@ -48,7 +48,17 @@ public class ProductsController : ControllerBase
             return BadRequest("Minimum price cannot exceed maximum price.");
         }
 
-        var result = await _service.GetPagedAsync(pageNumber, pageSize, categoryId, minPrice, maxPrice);
+        if(sortBy != null && !new[] {"name", "price", "id" }.Contains(sortBy.ToLower()))
+        {
+            return BadRequest("sortBy must be name, price, or id.");
+        }
+
+        if(sortOrder != null && !new[] {"asc", "desc" }.Contains(sortOrder.ToLower()))
+        {
+            return BadRequest("sortOrder msut be asc or desc.");
+        }
+
+        var result = await _service.GetPagedAsync(pageNumber, pageSize, categoryId, minPrice, maxPrice, search, sortBy, sortOrder);
         return Ok(result);
     }
 
