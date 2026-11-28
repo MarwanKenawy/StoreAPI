@@ -24,7 +24,7 @@ public class OrderService : IOrderService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<CheckouResult> CheckoutAsync(int userId)
+    public async Task<CheckoutResult> CheckoutAsync(int userId)
     {
         await using var transaction = await _unitOfWork.BeginTransactionAsync();
         var user = await _userRepository.GetByIdAsync(userId);
@@ -34,7 +34,7 @@ public class OrderService : IOrderService
 
             if(user == null || user.Cart == null)
             {
-                return new CheckouResult
+                return new CheckoutResult
                 {
                     Success = false,
                     Error = CheckoutError.UserOrCartNotFound,
@@ -46,7 +46,7 @@ public class OrderService : IOrderService
 
             if(cart == null || !cart.Items.Any())
             {
-                return new CheckouResult
+                return new CheckoutResult
                 {
                     Success = false,
                     Error = CheckoutError.EmptyCart,
@@ -58,7 +58,7 @@ public class OrderService : IOrderService
             {
                 if(item.Product == null)
                 {
-                    return new CheckouResult
+                    return new CheckoutResult
                     {
                         Success = false,
                         Error = CheckoutError.ProductUnavailable,
@@ -68,7 +68,7 @@ public class OrderService : IOrderService
 
                 if(item.Quantity <= 0 || item.Quantity > item.Product.Quantity)
                 {
-                    return new CheckouResult
+                    return new CheckoutResult
                     {
                         Success = false,
                         Error = CheckoutError.InsufficientStock,
@@ -97,7 +97,7 @@ public class OrderService : IOrderService
             await _unitOfWork.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return new CheckouResult
+            return new CheckoutResult
             {
                 Success = true,
                 Error = CheckoutError.None,
@@ -121,7 +121,7 @@ public class OrderService : IOrderService
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
-            return new CheckouResult
+            return new CheckoutResult
             {
                 Success = false,
                 Error = CheckoutError.ConcurrencyConflict,

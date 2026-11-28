@@ -20,14 +20,71 @@ public class ProductRepository : IProductRepository
         return await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public async Task<List<Product>> GetPagedAsync(int pageNumber, int pageSize)
+    public async Task<List<Product>> GetPagedAsync(int pageNumber, int pageSize, int? categoryId, decimal? minPrice, decimal? maxPrice, string? search, string? sortBy, string? sortOrder)
     {
-        return await _context.Products.Include(p => p.Category).OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        var query = _context.Products.Include(p => p.Category).AsQueryable();
+        if (categoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTrim = search.Trim();
+            query = query.Where(p => p.Name.Contains(searchTrim));
+        }
+        sortBy = sortBy?.ToLower();
+        sortOrder = sortOrder?.ToLower();
+
+        query = (sortBy, sortOrder) switch
+        {
+            ("name", "desc") => query.OrderByDescending(p => p.Name).ThenBy(p => p.Id),
+            ("name", _) => query.OrderBy(p => p.Name).ThenBy(p => p.Id),
+
+            ("price", "desc") => query.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
+            ("price", _) => query.OrderBy(p => p.Price).ThenBy(p => p.Id),
+
+            ("id", "desc") => query.OrderByDescending(p => p.Id),
+            _ => query.OrderBy(p => p.Id) 
+        };
+        return await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
     }
 
-    public async Task<int> GetTotalCountAsync()
+
+    public async Task<int> GetTotalCountAsync(int? categoryId, decimal? minPrice, decimal? maxPrice, string? search)
     {
-        return await _context.Products.CountAsync();
+        var query = _context.Products.AsQueryable();
+        if (categoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTrim = search.Trim();
+            query = query.Where(p => p.Name.Contains(searchTrim));
+        }
+        return await query.CountAsync();
     }
     public async Task AddAsync(Product product)
     {
