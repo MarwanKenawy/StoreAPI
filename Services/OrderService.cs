@@ -181,4 +181,31 @@ public class OrderService : IOrderService
         }).ToList();
     }
 
+    public async Task<bool> UpdateStatusAsync(int orderId, string status)
+    {
+        var allowedStatuses = new[]
+        {
+            "Pending",
+            "Processing",
+            "Shipped",
+            "Delivered",
+            "Cancelled"
+        };
+
+        if (!allowedStatuses.Contains(status))
+        {
+            return false;
+        }
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if(order == null)
+        {
+            return false;
+        }
+
+        order.Status = status;
+        await _unitOfWork.SaveChangesAsync();
+
+        return true;
+    }
+
 }

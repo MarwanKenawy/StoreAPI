@@ -83,4 +83,20 @@ public class OrderController : ControllerBase
         return Ok(order);
     }
 
+    [HttpPut("{id}/status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateStatus(int id, UpdateOrderStatusDto dto)
+    {
+        var result = await _orderService.UpdateStatusAsync(id, dto.Status);
+        if(!result)
+        {
+            return BadRequest(new
+            {
+                message = "Order not found or invalid status."
+            });
+        }
+
+        return NoContent();
+    }
+
 }

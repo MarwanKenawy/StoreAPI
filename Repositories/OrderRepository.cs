@@ -24,6 +24,11 @@ public class OrderRepository : IOrderRepository
         return await _context.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
     }
 
+    public async Task<Order?> GetByIdAsync(int orderId)
+    {
+        return await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+    }
+
     public async Task<List<Order>> GetUserOrdersAsync(int userId)
     {
         return await _context.Orders.Include(o => o.Items).Where(o => o.UserId == userId).OrderByDescending(o => o.CreatedAt).ToListAsync();
