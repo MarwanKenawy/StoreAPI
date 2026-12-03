@@ -208,4 +208,25 @@ public class OrderService : IOrderService
         return true;
     }
 
+    public async Task<List<OrderDto>> GetAllOrdersAsync()
+    {
+        var orders = await _orderRepository.GetAllAsync();
+
+        return orders.Select(order => new OrderDto
+        {
+            Id = order.Id,
+            CreatedAt = order.CreatedAt,
+            Total = order.Total,
+            Status = order.Status,
+            Items = order.Items.Select(item => new OrderItemDto
+            {
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                UnitPrice = item.UnitPrice,
+                Quantity = item.Quantity,
+                SubTotal = item.UnitPrice * item.Quantity
+            }).ToList()
+        }).ToList();
+    }
+
 }

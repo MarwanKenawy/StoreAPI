@@ -8,4 +8,5 @@ public interface IOrderService
     Task<OrderDto?> GetOrderByIdAsync(int orderId, int userId);
     Task<List<OrderDto>> GetUserOrdersAsync(int userId);
     Task<bool> UpdateStatusAsync(int orderId, string status);
+    Task<List<OrderDto>> GetAllOrdersAsync();
 }

@@ -33,4 +33,9 @@ public class OrderRepository : IOrderRepository
     {
         return await _context.Orders.Include(o => o.Items).Where(o => o.UserId == userId).OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
+
+    public async Task<List<Order>> GetAllAsync()
+    {
+        return await _context.Orders.Include(o => o.Items).OrderByDescending(o => o.CreatedAt).ToListAsync();
+    }
 }

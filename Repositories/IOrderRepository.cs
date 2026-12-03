@@ -8,4 +8,5 @@ public interface IOrderRepository
     Task<Order?> GetByIdAsync(int orderId, int userId);
     Task<Order?> GetByIdAsync(int orderId);
     Task<List<Order>> GetUserOrdersAsync(int userId);
+    Task<List<Order>> GetAllAsync();
 }
