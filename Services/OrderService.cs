@@ -238,4 +238,37 @@ public class OrderService : IOrderService
         }).ToList();
     }
 
+    public async Task<bool> CancelOrderAsync(int orderId, int userId)
+    {
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            var order = await _orderRepository.GetOrderForCancellationAsync(orderId, userId);
+
+            if(order == null || order.Status != "Pending")
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            foreach(var item in order.Items)
+            {
+                item.Product.Quantity += item.Quantity;
+            }
+
+            order.Status = "Cancelled";
+
+            await _unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+            
+            return true;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
 }

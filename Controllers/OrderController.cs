@@ -107,4 +107,22 @@ public class OrderController : ControllerBase
         return Ok(orders);
     }
 
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> CancelOrder(int id)
+    {
+        var userId = GetUserId();
+
+        var result = await _orderService.CancelOrderAsync(id, userId);
+
+        if (!result)
+        {
+            return BadRequest(new
+            {
+                message = "Order not found or cannot be cancelled."
+            });
+        }
+
+        return NoContent();
+    }
+
 }
