@@ -21,7 +21,7 @@ public class OrderRepository : IOrderRepository
 
     public async Task<Order?> GetByIdAsync(int orderId, int userId)
     {
-        return await _context.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
+        return await _context.Orders.Include(o => o.Items).Include(o => o.User).FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
     }
 
     public async Task<Order?> GetByIdAsync(int orderId)
@@ -31,11 +31,11 @@ public class OrderRepository : IOrderRepository
 
     public async Task<List<Order>> GetUserOrdersAsync(int userId)
     {
-        return await _context.Orders.Include(o => o.Items).Where(o => o.UserId == userId).OrderByDescending(o => o.CreatedAt).ToListAsync();
+        return await _context.Orders.Include(o => o.Items).Include(o => o.User).Where(o => o.UserId == userId).OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
 
     public async Task<List<Order>> GetAllAsync()
     {
-        return await _context.Orders.Include(o => o.Items).OrderByDescending(o => o.CreatedAt).ToListAsync();
+        return await _context.Orders.Include(o => o.Items).Include(o => o.User).OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
 }

@@ -147,6 +147,9 @@ public class OrderService : IOrderService
         return new OrderDto
         {
           Id = order.Id,
+          UserId = order.UserId,
+          CustomerName = order.User.Name,
+          CustomerEmail = order.User.Email,
           CreatedAt = order.CreatedAt,
           Total = order.Total,
           Status = order.Status,
@@ -167,6 +170,9 @@ public class OrderService : IOrderService
         return orders.Select(order => new OrderDto
         {
             Id = order.Id,
+            UserId = order.UserId,
+            CustomerName = order.User.Name,
+            CustomerEmail = order.User.Email,
             CreatedAt = order.CreatedAt,
             Total = order.Total,
             Status = order.Status,
@@ -215,6 +221,9 @@ public class OrderService : IOrderService
         return orders.Select(order => new OrderDto
         {
             Id = order.Id,
+            UserId = order.UserId,
+            CustomerName = order.User.Name,
+            CustomerEmail = order.User.Email,
             CreatedAt = order.CreatedAt,
             Total = order.Total,
             Status = order.Status,
