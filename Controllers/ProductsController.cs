@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreAPI.DTOs.Products;
 using StoreAPI.Models;
@@ -55,7 +56,7 @@ public class ProductsController : ControllerBase
 
         if(sortOrder != null && !new[] {"asc", "desc" }.Contains(sortOrder.ToLower()))
         {
-            return BadRequest("sortOrder msut be asc or desc.");
+            return BadRequest("sortOrder must be asc or desc.");
         }
 
         var result = await _service.GetPagedAsync(pageNumber, pageSize, categoryId, minPrice, maxPrice, search, sortBy, sortOrder);
@@ -74,6 +75,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateProductDto dto)
     {
         var product = await _service.CreateAsync(dto);
@@ -90,6 +92,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, UpdateProductDto dto)
     {
         bool updated = await _service.UpdateAsync(id, dto);
@@ -101,6 +104,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         bool deleted = await _service.Delete(id);

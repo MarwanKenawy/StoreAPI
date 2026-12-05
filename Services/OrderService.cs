@@ -147,6 +147,9 @@ public class OrderService : IOrderService
         return new OrderDto
         {
           Id = order.Id,
+          UserId = order.UserId,
+          CustomerName = order.User.Name,
+          CustomerEmail = order.User.Email,
           CreatedAt = order.CreatedAt,
           Total = order.Total,
           Status = order.Status,
@@ -167,6 +170,60 @@ public class OrderService : IOrderService
         return orders.Select(order => new OrderDto
         {
             Id = order.Id,
+            UserId = order.UserId,
+            CustomerName = order.User.Name,
+            CustomerEmail = order.User.Email,
+            CreatedAt = order.CreatedAt,
+            Total = order.Total,
+            Status = order.Status,
+            Items = order.Items.Select(item => new OrderItemDto
+            {
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                UnitPrice = item.UnitPrice,
+                Quantity = item.Quantity,
+                SubTotal = item.UnitPrice * item.Quantity
+            }).ToList()
+        }).ToList();
+    }
+
+    public async Task<bool> UpdateStatusAsync(int orderId, string status)
+    {
+        var allowedStatuses = new[]
+        {
+            "Pending",
+            "Processing",
+            "Shipped",
+            "Delivered",
+            "Cancelled"
+        };
+
+        if (!allowedStatuses.Contains(status))
+        {
+            return false;
+        }
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if(order == null)
+        {
+            return false;
+        }
+
+        order.Status = status;
+        await _unitOfWork.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<List<OrderDto>> GetAllOrdersAsync()
+    {
+        var orders = await _orderRepository.GetAllAsync();
+
+        return orders.Select(order => new OrderDto
+        {
+            Id = order.Id,
+            UserId = order.UserId,
+            CustomerName = order.User.Name,
+            CustomerEmail = order.User.Email,
             CreatedAt = order.CreatedAt,
             Total = order.Total,
             Status = order.Status,
