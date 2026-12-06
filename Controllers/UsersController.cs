@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreAPI.DTOs.Users;
 using StoreAPI.Services;
@@ -37,5 +38,13 @@ public class UsersController : ControllerBase
             return Unauthorized("Invalid email or password.");
         }
         return Ok(new{ token });
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _userService.GetAllUsersAsync();
+        return Ok(users);
     }
 }
