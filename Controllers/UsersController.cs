@@ -47,4 +47,18 @@ public class UsersController : ControllerBase
         var users = await _userService.GetAllUsersAsync();
         return Ok(users);
     }
+
+    [HttpGet("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetUserById(int id)
+    {
+        var user = await _userService.GetUserByIdAsync(id);
+        if(user == null)
+        {
+            return NotFound(new {message = "User not found."});
+        }
+
+
+        return Ok(user);
+    }
 }

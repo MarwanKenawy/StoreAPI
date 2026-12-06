@@ -8,5 +8,5 @@ public interface IUserRepository
     Task<User?> GetByEmailAsync(string email);
     Task AddAsync(User user);
     Task<List<User>> GetAllAsync();
-    // Task<User?> GetByIdWithoutCartAsync(int id);
+    Task<User?> GetByIdForAdminAsync(int id);
 }

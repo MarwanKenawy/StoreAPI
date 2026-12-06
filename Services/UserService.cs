@@ -104,4 +104,22 @@ public class UserService : IUserService
             Role = u.Role
         }).ToList();
     }
+
+    public async Task<UserDto?> GetUserByIdAsync(int id)
+    {
+        var user = await _userRepository.GetByIdForAdminAsync(id);
+
+        if(user == null)
+        {
+            return null;
+        }
+
+        return new UserDto
+        {
+            Id = user.Id,
+            Name = user.Name,
+            Email = user.Email,
+            Role = user.Role
+        };
+    }
 }
