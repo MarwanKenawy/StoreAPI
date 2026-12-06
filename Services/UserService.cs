@@ -122,4 +122,24 @@ public class UserService : IUserService
             Role = user.Role
         };
     }
+
+    public async Task<bool> UpdateUserRoleAsync(int id, string role)
+    {
+        if(role != "Admin" && role != "Customer")
+        {
+            return false;
+        }
+
+        var user = await _userRepository.GetByIdForAdminAsync(id);
+
+        if(user == null)
+        {
+            return false;
+        }
+
+        user.Role = role;
+
+        await _unitOfWork.SaveChangesAsync();
+        return true;
+    }
 }
