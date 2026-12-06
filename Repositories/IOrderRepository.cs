@@ -9,4 +9,5 @@ public interface IOrderRepository
     Task<Order?> GetByIdAsync(int orderId);
     Task<List<Order>> GetUserOrdersAsync(int userId);
     Task<List<Order>> GetAllAsync();
+    Task<Order?> GetOrderForCancellationAsync(int orderId, int userId);
 }

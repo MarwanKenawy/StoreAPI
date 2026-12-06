@@ -189,21 +189,28 @@ public class OrderService : IOrderService
 
     public async Task<bool> UpdateStatusAsync(int orderId, string status)
     {
-        var allowedStatuses = new[]
-        {
-            "Pending",
-            "Processing",
-            "Shipped",
-            "Delivered",
-            "Cancelled"
-        };
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
-        if (!allowedStatuses.Contains(status))
+        if(order == null)
         {
             return false;
         }
-        var order = await _orderRepository.GetByIdAsync(orderId);
-        if(order == null)
+
+        var allowedTransitions = new Dictionary<string, string[]>
+        {
+            {"Pending", new[] {"Processing"}},
+            {"Processing", new[] {"Shipped"}},
+            {"Shipped", new[] {"Delivered"}},
+            {"Delivered", Array.Empty<string>()},
+            {"Cancelled", Array.Empty<string>()}
+        };
+
+        if(!allowedTransitions.TryGetValue(order.Status, out var nextStatuses))
+        {
+            return false;
+        }
+
+        if (!nextStatuses.Contains(status))
         {
             return false;
         }
@@ -236,6 +243,39 @@ public class OrderService : IOrderService
                 SubTotal = item.UnitPrice * item.Quantity
             }).ToList()
         }).ToList();
+    }
+
+    public async Task<bool> CancelOrderAsync(int orderId, int userId)
+    {
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            var order = await _orderRepository.GetOrderForCancellationAsync(orderId, userId);
+
+            if(order == null || order.Status != "Pending")
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            foreach(var item in order.Items)
+            {
+                item.Product.Quantity += item.Quantity;
+            }
+
+            order.Status = "Cancelled";
+
+            await _unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+            
+            return true;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
 }

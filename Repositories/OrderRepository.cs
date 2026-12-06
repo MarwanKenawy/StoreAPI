@@ -38,4 +38,9 @@ public class OrderRepository : IOrderRepository
     {
         return await _context.Orders.Include(o => o.Items).Include(o => o.User).OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
+
+    public async Task<Order?> GetOrderForCancellationAsync(int orderId, int userId)
+    {
+        return await _context.Orders.Include(o => o.Items).ThenInclude(i => i.Product).FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
+    }
 }
