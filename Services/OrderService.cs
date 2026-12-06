@@ -189,21 +189,28 @@ public class OrderService : IOrderService
 
     public async Task<bool> UpdateStatusAsync(int orderId, string status)
     {
-        var allowedStatuses = new[]
-        {
-            "Pending",
-            "Processing",
-            "Shipped",
-            "Delivered",
-            "Cancelled"
-        };
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
-        if (!allowedStatuses.Contains(status))
+        if(order == null)
         {
             return false;
         }
-        var order = await _orderRepository.GetByIdAsync(orderId);
-        if(order == null)
+
+        var allowedTransitions = new Dictionary<string, string[]>
+        {
+            {"Pending", new[] {"Processing"}},
+            {"Processing", new[] {"Shipped"}},
+            {"Shipped", new[] {"Delivered"}},
+            {"Delivered", Array.Empty<string>()},
+            {"Cancelled", Array.Empty<string>()}
+        };
+
+        if(!allowedTransitions.TryGetValue(order.Status, out var nextStatuses))
+        {
+            return false;
+        }
+
+        if (!nextStatuses.Contains(status))
         {
             return false;
         }
