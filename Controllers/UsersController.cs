@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreAPI.DTOs.Users;
 using StoreAPI.Services;
@@ -37,5 +38,44 @@ public class UsersController : ControllerBase
             return Unauthorized("Invalid email or password.");
         }
         return Ok(new{ token });
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _userService.GetAllUsersAsync();
+        return Ok(users);
+    }
+
+    [HttpGet("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetUserById(int id)
+    {
+        var user = await _userService.GetUserByIdAsync(id);
+        if(user == null)
+        {
+            return NotFound(new {message = "User not found."});
+        }
+
+
+        return Ok(user);
+    }
+
+    [HttpPut("{id}/role")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateUserRole(int id, UpdateUserRoleDto dto)
+    {
+        var updated = await _userService.UpdateUserRoleAsync(id, dto.Role);
+
+        if (!updated)
+        {
+            return BadRequest(new
+            {
+                message = "User not found or invalid role. Allowed roles: Admin, Customer."
+            });
+        }
+
+        return NoContent();
     }
 }

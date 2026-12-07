@@ -26,4 +26,14 @@ public class UserRepository : IUserRepository
     {
         await _context.Users.AddAsync(user);
     }
+
+    public async Task<List<User>> GetAllAsync()
+    {
+        return await _context.Users.OrderBy(u => u.Id).ToListAsync();
+    }
+
+    public async Task<User?> GetByIdForAdminAsync(int id)
+    {
+        return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+    }
 }

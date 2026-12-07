@@ -1,0 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace StoreAPI.DTOs.Users;
+public class UpdateUserRoleDto
+{
+    [Required]
+    public string Role {get; set;} = string.Empty;
+}

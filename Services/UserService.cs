@@ -91,4 +91,55 @@ public class UserService : IUserService
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+
+    public async Task<List<UserDto>> GetAllUsersAsync()
+    {
+        var users = await _userRepository.GetAllAsync();
+
+        return users.Select(u => new UserDto
+        {
+            Id = u.Id,
+            Name = u.Name,
+            Email = u.Email,
+            Role = u.Role
+        }).ToList();
+    }
+
+    public async Task<UserDto?> GetUserByIdAsync(int id)
+    {
+        var user = await _userRepository.GetByIdForAdminAsync(id);
+
+        if(user == null)
+        {
+            return null;
+        }
+
+        return new UserDto
+        {
+            Id = user.Id,
+            Name = user.Name,
+            Email = user.Email,
+            Role = user.Role
+        };
+    }
+
+    public async Task<bool> UpdateUserRoleAsync(int id, string role)
+    {
+        if(role != "Admin" && role != "Customer")
+        {
+            return false;
+        }
+
+        var user = await _userRepository.GetByIdForAdminAsync(id);
+
+        if(user == null)
+        {
+            return false;
+        }
+
+        user.Role = role;
+
+        await _unitOfWork.SaveChangesAsync();
+        return true;
+    }
 }
