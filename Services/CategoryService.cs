@@ -1,5 +1,4 @@
 using StoreAPI.DTOs.Categories;
-using StoreAPI.DTOs.Products;
 using StoreAPI.Models;
 using StoreAPI.Repositories;
 
@@ -28,6 +27,11 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryDto?> GetByIdAsync(int id)
     {
+        if (id <= 0)
+        {
+            return null;
+        }
+
         var result = await _repository.GetByIdAsync(id);
         if(result == null)
         {
@@ -65,6 +69,12 @@ public class CategoryService : ICategoryService
 
     public async Task<bool> UpdateAsync(int id, UpdateCategoryDto dto)
     {
+
+        if (id <= 0)
+        {
+            return false;
+        }
+
         if(string.IsNullOrWhiteSpace(dto.Name))
         {
             return false;
@@ -85,6 +95,11 @@ public class CategoryService : ICategoryService
 
     public async Task<bool> DeleteAsync(int id)
     {
+        if (id <= 0)
+        {
+            return false;
+        }
+
         var result = await _repository.GetByIdAsync(id);
         if(result == null)
         {

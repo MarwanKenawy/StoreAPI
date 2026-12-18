@@ -40,6 +40,22 @@ public class UsersController : ControllerBase
         return Ok(new{ token });
     }
 
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+
+        var user = await _userService.GetUserByIdAsync(userId);
+
+        if(user == null)
+        {
+            return NotFound(new { message = "User not found." });
+        }
+
+        return Ok(user);
+    }
+
     [HttpGet]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAllUsers()

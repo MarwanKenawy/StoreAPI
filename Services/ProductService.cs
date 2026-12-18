@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using StoreAPI.DTOs.Common;
 using StoreAPI.DTOs.Products;
 using StoreAPI.Models;
