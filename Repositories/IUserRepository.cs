@@ -9,4 +9,5 @@ public interface IUserRepository
     Task AddAsync(User user);
     Task<List<User>> GetAllAsync();
     Task<User?> GetByIdForAdminAsync(int id);
+    Task<int> CountAdminsAsync();
 }

@@ -137,6 +137,16 @@ public class UserService : IUserService
             return false;
         }
 
+        if(user.Role == "Admin" && role == "Customer")
+        {
+            var adminCount = await _userRepository.CountAdminsAsync();
+
+            if(adminCount <= 1)
+            {
+                return false;
+            }
+        }
+
         user.Role = role;
 
         await _unitOfWork.SaveChangesAsync();

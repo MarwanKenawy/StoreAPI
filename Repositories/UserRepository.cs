@@ -36,4 +36,9 @@ public class UserRepository : IUserRepository
     {
         return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
+
+    public async Task<int> CountAdminsAsync()
+    {
+        return await _context.Users.CountAsync(u => u.Role == "Admin");
+    }
 }
