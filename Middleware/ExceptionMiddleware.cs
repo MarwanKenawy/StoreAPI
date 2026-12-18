@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using StoreAPI.DTOs.Common;
 
 namespace StoreAPI.Middleware;
@@ -23,6 +24,21 @@ public class ExceptionMiddleware
         {
             await _next(context);
         }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            _logger.LogWarning(ex, "A concurrency conflict occured.");
+            context.Response.StatusCode = StatusCodes.Status409Conflict;
+
+            var response = new ErrorResponse
+            {
+                StatusCode = context.Response.StatusCode,
+                Message = "The resource was modified by another operation. Please reload and try again."
+            };
+
+            context.Response.ContentType = "application/json";
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(response));
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "An unexpected error occured.");
@@ -34,6 +50,8 @@ public class ExceptionMiddleware
                 StatusCode = context.Response.StatusCode,
                 Message = "An unexpected error occurred."
             };
+
+            context.Response.ContentType = "application/json";
 
             await context.Response.WriteAsync(JsonSerializer.Serialize(response));
         }
