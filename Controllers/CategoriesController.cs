@@ -56,12 +56,13 @@ public class CategoriesController : ControllerBase
     public async Task<IActionResult> Update(int id, UpdateCategoryDto dto)
     {
         var result = await _service.UpdateAsync(id, dto);
-        if(result == false)
+        return result switch
         {
-            return BadRequest();
-        }
-
-        return NoContent();
+            CategoryUpdateResult.Success => NoContent(),
+            CategoryUpdateResult.NotFound => NotFound(),
+            CategoryUpdateResult.InvalidData => BadRequest(),
+            _ => StatusCode(500)
+        };
     }
 
     [HttpDelete("{id}")]
@@ -70,13 +71,13 @@ public class CategoriesController : ControllerBase
     {
         var result = await _service.DeleteAsync(id);
 
-        if(result == false)
+        return result switch
         {
-            return BadRequest(
-                "Category does not exist or contains products."
-            );
-        }
-
-        return NoContent();
+            CategoryDeleteResult.Success => NoContent(),
+            CategoryDeleteResult.NotFound => NotFound(),
+            CategoryDeleteResult.HasProducts => Conflict(
+                "This category cannot be deleted because it contains products."),
+            _ => StatusCode(500)
+        };
     }
 }

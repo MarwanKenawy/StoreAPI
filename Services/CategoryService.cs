@@ -67,56 +67,56 @@ public class CategoryService : ICategoryService
         };
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateCategoryDto dto)
+    public async Task<CategoryUpdateResult> UpdateAsync(int id, UpdateCategoryDto dto)
     {
 
         if (id <= 0)
         {
-            return false;
+            return CategoryUpdateResult.InvalidData;
         }
 
         if(string.IsNullOrWhiteSpace(dto.Name))
         {
-            return false;
+            return CategoryUpdateResult.InvalidData;
         }
 
         var result = await _repository.GetByIdAsync(id);
         if(result == null)
         {
-            return false;
+            return CategoryUpdateResult.NotFound;
         }
 
         result.Name = dto.Name;
 
         await _unitofwork.SaveChangesAsync();
 
-        return true;
+        return CategoryUpdateResult.Success;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<CategoryDeleteResult> DeleteAsync(int id)
     {
         if (id <= 0)
         {
-            return false;
+            return CategoryDeleteResult.NotFound;
         }
 
         var result = await _repository.GetByIdAsync(id);
         if(result == null)
         {
-            return false;
+            return CategoryDeleteResult.NotFound;
         }
 
         var hasProducts = await _repository.HasProductsAsync(id);
 
         if (hasProducts)
         {
-            return false;
+            return CategoryDeleteResult.HasProducts;
         }
 
         _repository.Delete(result);
 
         await _unitofwork.SaveChangesAsync();
 
-        return true;
+        return CategoryDeleteResult.Success;
     }
 }

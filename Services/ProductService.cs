@@ -102,23 +102,23 @@ public class ProductService : IProductService
         var productdto = await GetByIdAsync(product.Id);
         return productdto;
     }
-    public async Task<bool> UpdateAsync(int id, UpdateProductDto dto)
+    public async Task<ProductUpdateResult> UpdateAsync(int id, UpdateProductDto dto)
     {
         if(id <= 0 || dto.Price <= 0 || dto.Quantity < 0)
         {
-            return false;
+            return ProductUpdateResult.InvalidData;
         }
 
         var product = await _repository.GetByIdAsync(id);
         if(product == null)
         {
-            return false;
+            return ProductUpdateResult.NotFound;
         }
 
         var categoryExists = await _repository.CategoryExistsAsync(dto.CategoryId);
         if (!categoryExists)
         {
-            return false;
+            return ProductUpdateResult.InvalidData;
         }
 
         product.Name = dto.Name;
@@ -129,7 +129,7 @@ public class ProductService : IProductService
 
         await _unitofwork.SaveChangesAsync();
 
-        return true;
+        return ProductUpdateResult.Success;
     }
     public async Task<ProductDeleteResult> Delete(int id)
     {

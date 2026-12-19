@@ -100,12 +100,15 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, UpdateProductDto dto)
     {
-        bool updated = await _service.UpdateAsync(id, dto);
-        if(updated == false)
+        var result = await _service.UpdateAsync(id, dto);
+
+        return result switch
         {
-            return BadRequest();
-        }
-        return NoContent();
+            ProductUpdateResult.Success => NoContent(),
+            ProductUpdateResult.NotFound => NotFound(),
+            ProductUpdateResult.InvalidData => BadRequest(),
+            _ => StatusCode(500)
+        };
     }
 
     [HttpDelete("{id}")]
