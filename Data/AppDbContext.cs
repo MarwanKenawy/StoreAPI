@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<CartItem>().HasIndex(ci => new {ci.CartId, ci.ProductId}).IsUnique(); //prevent duplicate cart items.
         modelBuilder.Entity<Order>().Property(o => o.Total).HasPrecision(18, 2);
         modelBuilder.Entity<OrderItem>().Property(oi => oi.UnitPrice).HasPrecision(18, 2);
+        modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Product).WithMany().HasForeignKey(oi => oi.ProductId).OnDelete(DeleteBehavior.Restrict);
     }
 
     private void UpdateProductRowVersion()

@@ -8,4 +8,6 @@ public interface IProductRepository
     Task<int> GetTotalCountAsync(int? categoryId, decimal? minPrice, decimal? maxPrice, string? search);
     Task AddAsync(Product product);
     void Delete(Product product);
+    Task<bool> CategoryExistsAsync(int categoryId);
+    Task<bool> HasOrderItemsAsync(int productId);
 }

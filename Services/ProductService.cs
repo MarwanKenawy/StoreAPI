@@ -80,6 +80,13 @@ public class ProductService : IProductService
             return null;
         }
 
+        var categoryExists = await _repository.CategoryExistsAsync(dto.CategoryId);
+
+        if (!categoryExists)
+        {
+            return null;
+        }
+
         var product = new Product
         {
             Name = dto.Name,
@@ -97,13 +104,19 @@ public class ProductService : IProductService
     }
     public async Task<bool> UpdateAsync(int id, UpdateProductDto dto)
     {
-        if(dto.Price <= 0 || dto.Quantity < 0)
+        if(id <= 0 || dto.Price <= 0 || dto.Quantity < 0)
         {
             return false;
         }
 
         var product = await _repository.GetByIdAsync(id);
         if(product == null)
+        {
+            return false;
+        }
+
+        var categoryExists = await _repository.CategoryExistsAsync(dto.CategoryId);
+        if (!categoryExists)
         {
             return false;
         }
@@ -118,18 +131,25 @@ public class ProductService : IProductService
 
         return true;
     }
-    public async Task<bool> Delete(int id)
+    public async Task<ProductDeleteResult> Delete(int id)
     {
         var product = await _repository.GetByIdAsync(id);
 
         if(product == null)
         {
-            return false;
+            return ProductDeleteResult.NotFound;
+        }
+
+        var hasOrderItems = await _repository.HasOrderItemsAsync(id);
+
+        if (hasOrderItems)
+        {
+            return ProductDeleteResult.HasOrderItems;
         }
 
         _repository.Delete(product);
         await _unitofwork.SaveChangesAsync();
 
-        return true;
+        return ProductDeleteResult.Success;
     }
 }

@@ -10,5 +10,5 @@ public interface IProductService
     Task<ProductDto?> GetByIdAsync(int id);
     Task<ProductDto?> CreateAsync(CreateProductDto dto);
     Task<bool> UpdateAsync(int id, UpdateProductDto dto);
-    Task<bool> Delete(int id);
+    Task<ProductDeleteResult> Delete(int id);
 }

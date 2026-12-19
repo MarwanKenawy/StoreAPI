@@ -94,4 +94,15 @@ public class ProductRepository : IProductRepository
     {
         _context.Products.Remove(product);
     }
+
+    public async Task<bool> CategoryExistsAsync(int categoryId)
+    {
+        return await _context.Categories.AnyAsync(c => c.Id == categoryId);
+    }
+
+    public async Task<bool> HasOrderItemsAsync(int productId)
+    {
+        return await _context.OrderItems
+            .AnyAsync(oi => oi.ProductId == productId);
+    }
 }

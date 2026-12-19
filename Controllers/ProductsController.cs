@@ -29,6 +29,11 @@ public class ProductsController : ControllerBase
             return BadRequest("Page size cannot exceed 100.");
         }
 
+        if (pageNumber > (int.MaxValue / pageSize) + 1)
+        {
+            return BadRequest("Page number is too large.");
+        }
+
         if(categoryId.HasValue && categoryId.Value < 1)
         {
             return BadRequest("Category ID must be greater than zero.");
@@ -107,12 +112,14 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        bool deleted = await _service.Delete(id);
-        if(deleted == false)
+        var result = await _service.Delete(id);
+
+        return result switch
         {
-            return NotFound();
-        }
-        
-        return NoContent();
+            ProductDeleteResult.Success => NoContent(),
+            ProductDeleteResult.NotFound => NotFound(),
+            ProductDeleteResult.HasOrderItems => Conflict("This product cannot be deleted because it is referenced by existing orders."),
+            _ => StatusCode(500)
+        };
     }
 }
